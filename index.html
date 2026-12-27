@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="GameHub — a neon arcade and math practice lab.">
+<title>GameHub | Play & Learn</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="GameHub home"><span class="brand-mark">✦</span> GAMEHUB</a>
+  <nav>
+    <button class="nav-btn active" data-page="home">Home</button>
+    <button class="nav-btn" data-page="games">Games</button>
+    <button class="nav-btn" data-page="math">Math Lab</button>
+  </nav>
+  <span class="status"><i></i> READY TO PLAY</span>
+</header>
+
+<main>
+  <section id="home" class="page active">
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">YOUR ARCADE • YOUR CHALLENGE</p>
+        <h1>Play different.<br><span>Think bigger.</span></h1>
+        <p class="subhead">Jump into quick games, sharpen your skills, and see how high you can score.</p>
+        <div class="hero-actions">
+          <button class="primary" data-go="games">Explore games <b>→</b></button>
+          <button class="secondary" data-go="math">Try Math Lab</button>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="arcade-icon">✦</div><div class="float-chip chip-a">LEVEL UP</div>
+        <div class="float-chip chip-b">+ XP</div>
+      </div>
+    </div>
+    <div class="section-heading"><div><p class="eyebrow">PICK YOUR MODE</p><h2>What's the move?</h2></div></div>
+    <div class="feature-grid">
+      <button class="feature-card game-feature" data-go="games"><span class="feature-icon">🎮</span><span class="feature-title">The Arcade</span><span class="feature-desc">Play quick games and beat your high score.</span><span class="card-link">Browse games ↗</span></button>
+      <button class="feature-card math-feature" data-go="math"><span class="feature-icon">∑</span><span class="feature-title">Math Lab</span><span class="feature-desc">Practice middle-school math with instant feedback.</span><span class="card-link">Start practicing ↗</span></button>
+    </div>
+    <p class="small-note">GameHub is a collection of browser-based mini-games and learning activities.</p>
+  </section>
+
+  <section id="games" class="page">
+    <div class="page-heading"><p class="eyebrow">THE ARCADE</p><h1>Choose your game<span>.</span></h1><p>Quick rounds. Fresh challenges. Your next high score starts here.</p></div>
+    <div class="game-grid">
+      <article class="game-card">
+        <div class="game-art snake-art">🐍</div><div class="game-info"><span class="tag">ARCADE</span><h3>Neon Snake</h3><p>Collect the glowing dots. Don't hit the walls or yourself.</p><button class="play-btn" data-game="snake">Play now →</button></div>
+      </article>
+      <article class="game-card">
+        <div class="game-art reaction-art">⚡</div><div class="game-info"><span class="tag">SKILL</span><h3>Reaction Rush</h3><p>Wait for green, then click as fast as you can.</p><button class="play-btn" data-game="reaction">Play now →</button></div>
+      </article>
+      <article class="game-card">
+        <div class="game-art memory-art">🧠</div><div class="game-info"><span class="tag">PUZZLE</span><h3>Memory Match</h3><p>Flip the cards and find all the matching pairs.</p><button class="play-btn" data-game="memory">Play now →</button></div>
+      </article>
+    </div>
+    <div id="game-stage" class="game-stage hidden">
+      <div class="stage-top"><div><p class="eyebrow">NOW PLAYING</p><h2 id="game-title">Game</h2></div><button id="close-game" class="close-btn">✕ Close</button></div>
+      <div id="game-content"></div>
+    </div>
+  </section>
+
+  <section id="math" class="page">
+    <div class="page-heading"><p class="eyebrow">PRACTICE MODE</p><h1>Math Lab<span>.</span></h1><p>Build confidence one problem at a time. Choose a topic and keep your streak going.</p></div>
+    <div class="math-layout">
+      <aside class="math-sidebar">
+        <label for="topic">Choose a topic</label>
+        <select id="topic"><option value="mixed">Mixed practice</option><option value="fractions">Fractions</option><option value="decimals">Decimals</option><option value="integers">Integers</option><option value="algebra">Pre-algebra</option><option value="percent">Percents</option></select>
+        <div class="stats"><div><span id="correct-count">0</span><small>Correct</small></div><div><span id="attempt-count">0</span><small>Attempted</small></div><div><span id="streak-count">0</span><small>Streak</small></div></div>
+        <button id="new-question" class="secondary full">New question ↻</button>
+      </aside>
+      <div class="question-card">
+        <div class="question-top"><span class="tag">MIDDLE SCHOOL</span><span id="question-number">QUESTION 1</span></div>
+        <div id="question" class="question">Loading question…</div>
+        <form id="answer-form"><input id="answer" autocomplete="off" placeholder="Type your answer" aria-label="Your answer" required><button class="primary" type="submit">Check answer</button></form>
+        <p id="feedback" class="feedback" aria-live="polite">Enter your answer to check your work.</p>
+        <button id="next-question" class="text-btn">Skip to next question →</button>
+      </div>
+    </div>
+    <p class="small-note">For practice: show your work on paper, then enter your answer. Fractions can be entered as 3/4 or decimals like 0.75.</p>
+  </section>
+</main>
+<footer><span>✦ GAMEHUB</span><span>Play fair. Keep learning.</span></footer>
+<script src="script.js"></script>
+</body>
+</html>
