@@ -25,6 +25,11 @@ const title = document.getElementById("game-title");
 let cleanupGame = null;
 
 function openGame(name) {
+  if (name === "signal") showPage("games");
+  const gameHash = name === "signal" ? "#signal-watch" : "";
+  if (window.location.hash !== gameHash) {
+    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${gameHash}`);
+  }
   stage.classList.remove("hidden");
   stage.scrollIntoView({ behavior: "smooth", block: "start" });
   if (cleanupGame) cleanupGame();
@@ -42,8 +47,25 @@ document.querySelectorAll("[data-game]").forEach((button) =>
 document.getElementById("close-game").addEventListener("click", () => {
   if (cleanupGame) cleanupGame();
   cleanupGame = null;
+  if (window.location.hash) {
+    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+  }
   stage.classList.add("hidden");
   content.replaceChildren();
+});
+
+window.addEventListener("hashchange", () => {
+  if (window.location.hash === "#signal-watch") {
+    showPage("games");
+    if (title.textContent !== "Signal Watch" || stage.classList.contains("hidden")) {
+      openGame("signal");
+    }
+  } else if (title.textContent === "Signal Watch" && !stage.classList.contains("hidden")) {
+    if (cleanupGame) cleanupGame();
+    cleanupGame = null;
+    stage.classList.add("hidden");
+    content.replaceChildren();
+  }
 });
 
 function startSnake() {
@@ -671,3 +693,8 @@ document.getElementById("new-question").addEventListener("click", makeQuestion);
 document.getElementById("next-question").addEventListener("click", makeQuestion);
 topic.addEventListener("change", makeQuestion);
 makeQuestion();
+
+if (window.location.hash === "#signal-watch") {
+  showPage("games");
+  openGame("signal");
+}
