@@ -1,31 +1,426 @@
-const pages=[...document.querySelectorAll('.page')];
-function showPage(id){pages.forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});}
-document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
-document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.go)));
+const pages = [...document.querySelectorAll(".page")];
+const navButtons = [...document.querySelectorAll(".nav-btn")];
 
-const stage=document.getElementById('game-stage'), content=document.getElementById('game-content'), title=document.getElementById('game-title');
-let cleanup=null;
-function openGame(name){stage.classList.remove('hidden');stage.scrollIntoView({behavior:'smooth',block:'start'});if(cleanup){cleanup();cleanup=null;}content.innerHTML='';
-if(name==='snake') startSnake();
-if(name==='reaction') startReaction();
-if(name==='memory') startMemory();
+function showPage(id) {
+  pages.forEach((page) => page.classList.toggle("active", page.id === id));
+  navButtons.forEach((button) => {
+    const active = button.dataset.page === id;
+    button.classList.toggle("active", active);
+    if (active) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
-document.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>openGame(b.dataset.game)));
-document.getElementById('close-game').onclick=()=>{if(cleanup)cleanup();cleanup=null;stage.classList.add('hidden');content.innerHTML='';};
-function startSnake(){title.textContent='Neon Snake';content.innerHTML='<p class="game-controls">Use the arrow keys or WASD to move. Eat the dots and avoid crashing.</p><canvas id="snake-canvas" width="480" height="360"></canvas><p class="game-controls" id="snake-score">Score: 0 &nbsp; <button class="secondary" id="snake-start">Start / Restart</button></p>';const c=document.getElementById('snake-canvas'),ctx=c.getContext('2d'),scoreEl=document.getElementById('snake-score');let snake,dir,food,score,timer,alive=false;const size=20,cols=24,rows=18;function reset(){snake=[{x:8,y:9},{x:7,y:9},{x:6,y:9}];dir={x:1,y:0};score=0;food={x:15,y:9};alive=true;clearInterval(timer);draw();timer=setInterval(tick,115);}function draw(){ctx.fillStyle='#090e1c';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#54f4e7';snake.forEach((p,i)=>{ctx.shadowBlur=12;ctx.shadowColor='#54f4e7';ctx.fillRect(p.x*size+2,p.y*size+2,size-4,size-4);});ctx.shadowBlur=0;ctx.fillStyle='#ff70c8';ctx.beginPath();ctx.arc(food.x*size+10,food.y*size+10,7,0,Math.PI*2);ctx.fill();scoreEl.innerHTML=`Score: ${score} &nbsp; ${alive?'':'<b>Game over!</b> '}<button class="secondary" id="snake-start">Start / Restart</button>`;document.getElementById('snake-start').onclick=reset;}function tick(){const h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(h.x<0||h.y<0||h.x>=cols||h.y>=rows||snake.some(p=>p.x===h.x&&p.y===h.y)){alive=false;clearInterval(timer);draw();return;}snake.unshift(h);if(h.x===food.x&&h.y===food.y){score++;food={x:Math.floor(Math.random()*cols),y:Math.floor(Math.random()*rows)};}else snake.pop();draw();}function key(e){const k=e.key.toLowerCase(),map={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};if(map[k]){e.preventDefault();const [x,y]=map[k];if(x!==-dir.x||y!==-dir.y)dir={x,y};}}window.addEventListener('keydown',key);reset();cleanup=()=>{clearInterval(timer);window.removeEventListener('keydown',key);};}
-function startReaction(){title.textContent='Reaction Rush';content.innerHTML='<p class="game-controls">Press start. Wait until the panel turns green, then click it as quickly as possible.</p><div id="reaction-box" class="reaction-box">Press start to begin</div><p class="game-controls"><button class="secondary" id="reaction-start">Start round</button> <span id="reaction-result"></span></p>';const box=document.getElementById('reaction-box'),start=document.getElementById('reaction-start'),result=document.getElementById('reaction-result');let timeout,goAt=0,state='idle';start.onclick=()=>{clearTimeout(timeout);state='wait';box.className='reaction-box waiting';box.textContent='Wait for green…';result.textContent='';timeout=setTimeout(()=>{state='go';goAt=performance.now();box.className='reaction-box go';box.textContent='CLICK NOW!';},1200+Math.random()*2600);};box.onclick=()=>{if(state==='go'){let ms=Math.round(performance.now()-goAt);box.className='reaction-box';box.textContent=`${ms} ms — nice reflexes!`;result.textContent=`Your reaction time: ${ms} ms`;state='done';}else if(state==='wait'){clearTimeout(timeout);state='done';box.className='reaction-box';box.textContent='Too early! Try again.';}};cleanup=()=>clearTimeout(timeout);}
-function startMemory(){title.textContent='Memory Match';content.innerHTML='<p class="game-controls">Find all 8 matching pairs. Tap two cards to flip them.</p><div class="memory-board" id="memory-board"></div><p class="game-controls" id="memory-status">Moves: 0</p><p class="game-controls"><button class="secondary" id="memory-reset">New game</button></p>';const board=document.getElementById('memory-board'),status=document.getElementById('memory-status'),icons=['🚀','🎧','🎮','⭐','🍕','🛸','💎','🐸'];let first=null,lock=false,moves=0,matched=0,deck=[],hideTimer;function reset(){clearTimeout(hideTimer);first=null;lock=false;moves=0;matched=0;deck=[...icons,...icons].sort(()=>Math.random()-.5);board.innerHTML='';deck.forEach((v,i)=>{const b=document.createElement('button');b.className='memory-tile';b.textContent='?';b.dataset.value=v;b.dataset.index=i;b.onclick=()=>flip(b);board.appendChild(b);});status.textContent='Moves: 0 · Pairs: 0/8';}function flip(b){if(lock||b.classList.contains('open')||b.classList.contains('matched'))return;b.classList.add('open');b.textContent=b.dataset.value;if(!first){first=b;return;}moves++;if(first.dataset.value===b.dataset.value){first.classList.add('matched');b.classList.add('matched');first=null;matched++;status.textContent=`Moves: ${moves} · Pairs: ${matched}/8${matched===8?' — You won!':''}`;}else{lock=true;const prev=first;first=null;status.textContent=`Moves: ${moves} · Pairs: ${matched}/8`;hideTimer=setTimeout(()=>{prev.classList.remove('open');b.classList.remove('open');prev.textContent='?';b.textContent='?';lock=false;},750);}}document.getElementById('memory-reset').onclick=reset;reset();cleanup=()=>clearTimeout(hideTimer);}
 
-const topic=document.getElementById('topic'),question=document.getElementById('question'),answer=document.getElementById('answer'),feedback=document.getElementById('feedback');let correct=0,attempts=0,streak=0,expected='',qNum=0;
-function gcd(a,b){return b?gcd(b,a%b):Math.abs(a);}
-function fraction(n,d){let g=gcd(n,d);n/=g;d/=g;return d===1?String(n):`${n}/${d}`;}
-function makeQuestion(){let t=topic.value;if(t==='mixed')t=['fractions','decimals','integers','algebra','percent'][Math.floor(Math.random()*5)];let a,b,n,ans,display;
-if(t==='fractions'){a=1+Math.floor(Math.random()*5);b=2+Math.floor(Math.random()*6);n=1+Math.floor(Math.random()*5);let d=2+Math.floor(Math.random()*6);ans=fraction(a*d+n*b,b*d);display=`${a}/${b} + ${n}/${d} = ?`;}
-else if(t==='decimals'){a=+(Math.random()*9+1).toFixed(1);b=+(Math.random()*5+.1).toFixed(1);if(Math.random()<.5){ans=(a+b).toFixed(1);display=`${a} + ${b} = ?`;}else{if(b>a)[a,b]=[b,a];ans=(a-b).toFixed(1);display=`${a} − ${b} = ?`;}}
-else if(t==='integers'){a=Math.floor(Math.random()*21)-10;b=Math.floor(Math.random()*21)-10;let op=Math.random()<.5?'+':'−';ans=String(op==='+'?a+b:a-b);display=`${a} ${op} (${b}) = ?`;}
-else if(t==='algebra'){a=2+Math.floor(Math.random()*8);b=1+Math.floor(Math.random()*9);n=1+Math.floor(Math.random()*8);ans=String((b+n));display=`Simplify: ${b}x + ${n}x = ? (enter the coefficient)`;}
-else{a=10+Math.floor(Math.random()*91);b=[10,20,25,50][Math.floor(Math.random()*4)];ans=String(a*b/100);display=`What is ${b}% of ${a}?`;}
-expected=ans;question.textContent=display;answer.value='';feedback.className='feedback';feedback.textContent='Enter your answer to check your work.';qNum++;document.getElementById('question-number').textContent=`QUESTION ${qNum}`;answer.focus();}
-function parseAnswer(s){s=s.trim().replace(/\s/g,'');if(s.includes('/')){let [n,d]=s.split('/').map(Number);return n/d;}return Number(s);}
-document.getElementById('answer-form').addEventListener('submit',e=>{e.preventDefault();attempts++;const given=parseAnswer(answer.value),want=parseAnswer(expected);if(Number.isFinite(given)&&Math.abs(given-want)<0.00001){correct++;streak++;feedback.className='feedback good';feedback.textContent='Correct! Nice work. ✨';}else{streak=0;feedback.className='feedback bad';feedback.textContent=`Not quite. The answer is ${expected}. Keep practicing!`;}document.getElementById('correct-count').textContent=correct;document.getElementById('attempt-count').textContent=attempts;document.getElementById('streak-count').textContent=streak;});
-document.getElementById('new-question').onclick=makeQuestion;document.getElementById('next-question').onclick=makeQuestion;topic.onchange=makeQuestion;makeQuestion();
+navButtons.forEach((button) =>
+  button.addEventListener("click", () => showPage(button.dataset.page)),
+);
+document.querySelectorAll("[data-go]").forEach((button) =>
+  button.addEventListener("click", () => showPage(button.dataset.go)),
+);
+
+const stage = document.getElementById("game-stage");
+const content = document.getElementById("game-content");
+const title = document.getElementById("game-title");
+let cleanupGame = null;
+
+function openGame(name) {
+  stage.classList.remove("hidden");
+  stage.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (cleanupGame) cleanupGame();
+  content.replaceChildren();
+
+  if (name === "snake") startSnake();
+  if (name === "reaction") startReaction();
+  if (name === "memory") startMemory();
+}
+
+document.querySelectorAll("[data-game]").forEach((button) =>
+  button.addEventListener("click", () => openGame(button.dataset.game)),
+);
+document.getElementById("close-game").addEventListener("click", () => {
+  if (cleanupGame) cleanupGame();
+  cleanupGame = null;
+  stage.classList.add("hidden");
+  content.replaceChildren();
+});
+
+function startSnake() {
+  title.textContent = "Neon Snake";
+  content.innerHTML = `
+    <p class="game-controls">Use the arrow keys or WASD to move. Eat the dots and avoid crashing.</p>
+    <canvas id="snake-canvas" width="480" height="360" aria-label="Neon Snake game board"></canvas>
+    <p class="game-controls" id="snake-score" aria-live="polite"></p>`;
+
+  const canvas = document.getElementById("snake-canvas");
+  const context = canvas.getContext("2d");
+  const scoreElement = document.getElementById("snake-score");
+  const size = 20;
+  const columns = canvas.width / size;
+  const rows = canvas.height / size;
+  const directions = {
+    arrowup: [0, -1], w: [0, -1],
+    arrowdown: [0, 1], s: [0, 1],
+    arrowleft: [-1, 0], a: [-1, 0],
+    arrowright: [1, 0], d: [1, 0],
+  };
+  let snake;
+  let direction;
+  let food;
+  let score;
+  let timer;
+  let alive = false;
+
+  function placeFood() {
+    const available = [];
+    for (let y = 0; y < rows; y += 1) {
+      for (let x = 0; x < columns; x += 1) {
+        if (!snake.some((segment) => segment.x === x && segment.y === y)) {
+          available.push({ x, y });
+        }
+      }
+    }
+    food = available[Math.floor(Math.random() * available.length)];
+  }
+
+  function draw() {
+    context.fillStyle = "#090e1c";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = "#54f4e7";
+    context.shadowBlur = 12;
+    context.shadowColor = "#54f4e7";
+    snake.forEach((segment) =>
+      context.fillRect(segment.x * size + 2, segment.y * size + 2, size - 4, size - 4),
+    );
+    context.shadowBlur = 0;
+    context.fillStyle = "#ff70c8";
+    context.beginPath();
+    context.arc(food.x * size + size / 2, food.y * size + size / 2, 7, 0, Math.PI * 2);
+    context.fill();
+    scoreElement.replaceChildren();
+    scoreElement.append(`Score: ${score} · `);
+    if (!alive) scoreElement.append("Game over · ");
+    const restart = document.createElement("button");
+    restart.className = "secondary";
+    restart.textContent = alive ? "Restart" : "Play again";
+    restart.addEventListener("click", reset);
+    scoreElement.append(restart);
+  }
+
+  function reset() {
+    snake = [{ x: 8, y: 9 }, { x: 7, y: 9 }, { x: 6, y: 9 }];
+    direction = { x: 1, y: 0 };
+    score = 0;
+    alive = true;
+    clearInterval(timer);
+    placeFood();
+    draw();
+    timer = setInterval(tick, 115);
+  }
+
+  function tick() {
+    const head = {
+      x: snake[0].x + direction.x,
+      y: snake[0].y + direction.y,
+    };
+    const eatsFood = head.x === food.x && head.y === food.y;
+    const body = eatsFood ? snake : snake.slice(0, -1);
+    const hitBody = body.some((segment) => segment.x === head.x && segment.y === head.y);
+    if (
+      head.x < 0 || head.y < 0 || head.x >= columns || head.y >= rows ||
+      hitBody
+    ) {
+      alive = false;
+      clearInterval(timer);
+      draw();
+      return;
+    }
+
+    snake.unshift(head);
+    if (eatsFood) {
+      score += 1;
+      placeFood();
+    } else {
+      snake.pop();
+    }
+    draw();
+  }
+
+  function handleKey(event) {
+    const next = directions[event.key.toLowerCase()];
+    if (!next || !alive) return;
+    event.preventDefault();
+    const [x, y] = next;
+    if (x !== -direction.x || y !== -direction.y) direction = { x, y };
+  }
+
+  window.addEventListener("keydown", handleKey);
+  reset();
+  cleanupGame = () => {
+    clearInterval(timer);
+    window.removeEventListener("keydown", handleKey);
+  };
+}
+
+function startReaction() {
+  title.textContent = "Reaction Rush";
+  content.innerHTML = `
+    <p class="game-controls">Press start. Wait until the panel turns green, then click it as quickly as you can.</p>
+    <button id="reaction-box" class="reaction-box" type="button">Press start to begin</button>
+    <p class="game-controls">
+      <button class="secondary" id="reaction-start" type="button">Start round</button>
+      <span id="reaction-result" aria-live="polite"></span>
+    </p>`;
+
+  const box = document.getElementById("reaction-box");
+  const start = document.getElementById("reaction-start");
+  const result = document.getElementById("reaction-result");
+  let timeout;
+  let goAt = 0;
+  let state = "idle";
+
+  start.addEventListener("click", () => {
+    clearTimeout(timeout);
+    state = "wait";
+    box.className = "reaction-box waiting";
+    box.textContent = "Wait for green…";
+    result.textContent = "";
+    timeout = setTimeout(() => {
+      state = "go";
+      goAt = performance.now();
+      box.className = "reaction-box go";
+      box.textContent = "CLICK NOW!";
+    }, 1200 + Math.random() * 2600);
+  });
+
+  box.addEventListener("click", () => {
+    if (state === "go") {
+      const milliseconds = Math.round(performance.now() - goAt);
+      box.className = "reaction-box";
+      box.textContent = `${milliseconds} ms — nice reflexes!`;
+      result.textContent = `Your reaction time: ${milliseconds} ms`;
+      state = "done";
+    } else if (state === "wait") {
+      clearTimeout(timeout);
+      state = "done";
+      box.className = "reaction-box";
+      box.textContent = "Too early! Try again.";
+    }
+  });
+
+  cleanupGame = () => clearTimeout(timeout);
+}
+
+function startMemory() {
+  title.textContent = "Memory Match";
+  content.innerHTML = `
+    <p class="game-controls">Find all 8 matching pairs. Flip two cards to reveal their symbols.</p>
+    <div class="memory-board" id="memory-board" aria-label="Memory Match cards"></div>
+    <p class="game-controls" id="memory-status" aria-live="polite"></p>
+    <p class="game-controls"><button class="secondary" id="memory-reset" type="button">New game</button></p>`;
+
+  const board = document.getElementById("memory-board");
+  const status = document.getElementById("memory-status");
+  const symbols = ["🚀", "🎧", "🎮", "⭐", "🍕", "🛸", "💎", "🐸"];
+  let first = null;
+  let locked = false;
+  let moves = 0;
+  let matched = 0;
+  let deck = [];
+  let hideTimer;
+
+  function updateStatus() {
+    status.textContent = `Moves: ${moves} · Pairs: ${matched}/8${matched === 8 ? " — You won!" : ""}`;
+  }
+
+  function flip(card) {
+    if (locked || card.classList.contains("open") || card.classList.contains("matched")) return;
+    card.classList.add("open");
+    card.textContent = card.dataset.value;
+    card.setAttribute("aria-label", `Card ${Number(card.dataset.index) + 1}: ${card.dataset.value}`);
+    if (!first) {
+      first = card;
+      return;
+    }
+
+    moves += 1;
+    if (first.dataset.value === card.dataset.value) {
+      first.classList.add("matched");
+      card.classList.add("matched");
+      first = null;
+      matched += 1;
+      updateStatus();
+      return;
+    }
+
+    locked = true;
+    const previous = first;
+    first = null;
+    updateStatus();
+    hideTimer = setTimeout(() => {
+      [previous, card].forEach((item) => {
+        item.classList.remove("open");
+        item.textContent = "?";
+        item.setAttribute("aria-label", `Hidden card ${Number(item.dataset.index) + 1}`);
+      });
+      locked = false;
+    }, 750);
+  }
+
+  function reset() {
+    clearTimeout(hideTimer);
+    first = null;
+    locked = false;
+    moves = 0;
+    matched = 0;
+    deck = [...symbols, ...symbols];
+    for (let i = deck.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    board.replaceChildren();
+    deck.forEach((symbol, index) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "memory-tile";
+      card.textContent = "?";
+      card.dataset.value = symbol;
+      card.dataset.index = String(index);
+      card.setAttribute("aria-label", `Hidden card ${index + 1}`);
+      card.addEventListener("click", () => flip(card));
+      board.append(card);
+    });
+    updateStatus();
+  }
+
+  document.getElementById("memory-reset").addEventListener("click", reset);
+  reset();
+  cleanupGame = () => clearTimeout(hideTimer);
+}
+
+const topic = document.getElementById("topic");
+const question = document.getElementById("question");
+const answer = document.getElementById("answer");
+const answerForm = document.getElementById("answer-form");
+const submitAnswer = answerForm.querySelector('button[type="submit"]');
+const feedback = document.getElementById("feedback");
+let correct = 0;
+let attempts = 0;
+let streak = 0;
+let expected = "";
+let questionNumber = 0;
+
+function gcd(a, b) {
+  return b ? gcd(b, a % b) : Math.abs(a);
+}
+
+function fraction(numerator, denominator) {
+  const divisor = gcd(numerator, denominator);
+  numerator /= divisor;
+  denominator /= divisor;
+  return denominator === 1 ? String(numerator) : `${numerator}/${denominator}`;
+}
+
+function makeQuestion() {
+  let selectedTopic = topic.value;
+  if (selectedTopic === "mixed") {
+    const topics = ["fractions", "decimals", "integers", "algebra", "percent"];
+    selectedTopic = topics[Math.floor(Math.random() * topics.length)];
+  }
+
+  let a;
+  let b;
+  let n;
+  let answerText;
+  let display;
+  if (selectedTopic === "fractions") {
+    a = 1 + Math.floor(Math.random() * 5);
+    b = 2 + Math.floor(Math.random() * 6);
+    n = 1 + Math.floor(Math.random() * 5);
+    const denominator = 2 + Math.floor(Math.random() * 6);
+    answerText = fraction(a * denominator + n * b, b * denominator);
+    display = `${a}/${b} + ${n}/${denominator} = ?`;
+  } else if (selectedTopic === "decimals") {
+    a = +(Math.random() * 9 + 1).toFixed(1);
+    b = +(Math.random() * 5 + 0.1).toFixed(1);
+    if (Math.random() < 0.5) {
+      answerText = (a + b).toFixed(1);
+      display = `${a} + ${b} = ?`;
+    } else {
+      if (b > a) [a, b] = [b, a];
+      answerText = (a - b).toFixed(1);
+      display = `${a} − ${b} = ?`;
+    }
+  } else if (selectedTopic === "integers") {
+    a = Math.floor(Math.random() * 21) - 10;
+    b = Math.floor(Math.random() * 21) - 10;
+    const operator = Math.random() < 0.5 ? "+" : "−";
+    answerText = String(operator === "+" ? a + b : a - b);
+    display = `${a} ${operator} (${b}) = ?`;
+  } else if (selectedTopic === "algebra") {
+    b = 1 + Math.floor(Math.random() * 9);
+    n = 1 + Math.floor(Math.random() * 8);
+    answerText = String(b + n);
+    display = `Simplify: ${b}x + ${n}x = ? (enter the coefficient)`;
+  } else {
+    a = 10 + Math.floor(Math.random() * 91);
+    b = [10, 20, 25, 50][Math.floor(Math.random() * 4)];
+    answerText = String(a * b / 100);
+    display = `What is ${b}% of ${a}?`;
+  }
+
+  expected = answerText;
+  question.textContent = display;
+  answer.value = "";
+  answer.disabled = false;
+  submitAnswer.disabled = false;
+  feedback.className = "feedback";
+  feedback.textContent = "Enter your answer to check your work.";
+  questionNumber += 1;
+  document.getElementById("question-number").textContent = `QUESTION ${questionNumber}`;
+  answer.focus();
+}
+
+function parseAnswer(value) {
+  const input = value.trim().replace(/\s/g, "");
+  if (input.includes("/")) {
+    const parts = input.split("/");
+    if (parts.length !== 2) return Number.NaN;
+    const numerator = Number(parts[0]);
+    const denominator = Number(parts[1]);
+    if (!Number.isFinite(numerator) || !Number.isFinite(denominator) || denominator === 0) {
+      return Number.NaN;
+    }
+    return numerator / denominator;
+  }
+  return Number(input);
+}
+
+answerForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (submitAnswer.disabled) return;
+
+  attempts += 1;
+  const given = parseAnswer(answer.value);
+  const wanted = parseAnswer(expected);
+  if (Number.isFinite(given) && Math.abs(given - wanted) < 0.00001) {
+    correct += 1;
+    streak += 1;
+    feedback.className = "feedback good";
+    feedback.textContent = "Correct! Nice work. ✨";
+  } else {
+    streak = 0;
+    feedback.className = "feedback bad";
+    feedback.textContent = `Not quite. The answer is ${expected}. Keep practicing!`;
+  }
+  document.getElementById("correct-count").textContent = correct;
+  document.getElementById("attempt-count").textContent = attempts;
+  document.getElementById("streak-count").textContent = streak;
+  answer.disabled = true;
+  submitAnswer.disabled = true;
+});
+
+document.getElementById("new-question").addEventListener("click", makeQuestion);
+document.getElementById("next-question").addEventListener("click", makeQuestion);
+topic.addEventListener("change", makeQuestion);
+makeQuestion();
