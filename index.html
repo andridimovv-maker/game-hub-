@@ -5,14 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="GameHub — a neon arcade and math practice lab.">
 <title>GameHub | Play & Learn</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="topbar">
   <a class="brand" href="#" aria-label="GameHub home"><span class="brand-mark">✦</span> GAMEHUB</a>
-  <nav aria-label="Main navigation">
-    <button class="nav-btn active" data-page="home" aria-current="page">Home</button>
+  <nav>
+    <button class="nav-btn active" data-page="home">Home</button>
     <button class="nav-btn" data-page="games">Games</button>
     <button class="nav-btn" data-page="math">Math Lab</button>
   </nav>
@@ -49,17 +48,27 @@
     <div class="page-heading"><p class="eyebrow">THE ARCADE</p><h1>Choose your game<span>.</span></h1><p>Quick rounds. Fresh challenges. Your next high score starts here.</p></div>
     <div class="game-grid">
       <article class="game-card">
-        <div class="game-art snake-art" aria-hidden="true">🐍</div><div class="game-info"><span class="tag">ARCADE</span><h3>Neon Snake</h3><p>Collect the glowing dots. Don't hit the walls or yourself.</p><button class="play-btn" data-game="snake">Play now →</button></div>
+        <div class="game-art snake-art">🐍</div><div class="game-info"><span class="tag">ARCADE</span><h3>Neon Snake</h3><p>Collect the glowing dots. Don't hit the walls or yourself.</p><button class="play-btn" data-game="snake">Play now →</button></div>
       </article>
       <article class="game-card">
-        <div class="game-art reaction-art" aria-hidden="true">⚡</div><div class="game-info"><span class="tag">SKILL</span><h3>Reaction Rush</h3><p>Wait for green, then click as fast as you can.</p><button class="play-btn" data-game="reaction">Play now →</button></div>
+        <div class="game-art reaction-art">⚡</div><div class="game-info"><span class="tag">SKILL</span><h3>Reaction Rush</h3><p>Wait for green, then click as fast as you can.</p><button class="play-btn" data-game="reaction">Play now →</button></div>
       </article>
       <article class="game-card">
-        <div class="game-art memory-art" aria-hidden="true">🧠</div><div class="game-info"><span class="tag">PUZZLE</span><h3>Memory Match</h3><p>Flip the cards and find all the matching pairs.</p><button class="play-btn" data-game="memory">Play now →</button></div>
+        <div class="game-art memory-art">🧠</div><div class="game-info"><span class="tag">PUZZLE</span><h3>Memory Match</h3><p>Flip the cards and find all the matching pairs.</p><button class="play-btn" data-game="memory">Play now →</button></div>
       </article>
-      <article class="game-card">
-        <div class="game-art signal-art" aria-hidden="true">📡</div><div class="game-info"><span class="tag">SURVIVAL</span><h3>Signal Watch</h3><p>Monitor an isolated relay station and make it to dawn with power to spare.</p><button class="play-btn" data-game="signal">Play now →</button></div>
-      </article>
+
+      <article class="game-card"><div class="game-art" style="background:radial-gradient(circle,#31502d,#111a2c)">🔤</div><div class="game-info"><span class="tag">WORD PUZZLE • YOUR GAME</span><h3>Word Lantern</h3><p>Light up the words in your original word game.</p><button class="play-btn" data-embed="games/word-lantern/index.html" data-title="Word Lantern">Play now →</button></div></article>
+      <article class="game-card"><div class="game-art" style="background:radial-gradient(circle,#4a3b27,#15172c)">♟️</div><div class="game-info"><span class="tag">STRATEGY • YOUR GAME</span><h3>Chess</h3><p>Your custom chess game, right inside GameHub.</p><button class="play-btn" data-embed="games/chess/index.html" data-title="Chess">Play now →</button></div></article>
+      <article class="game-card"><div class="game-art" style="background:radial-gradient(circle,#552c2c,#15172c)">🐻</div><div class="game-info"><span class="tag">HORROR • FAN PROJECT</span><h3>FNAF 1</h3><p>Five Nights at Freddy's 1 browser version.</p><button class="play-btn" data-embed="https://irv77.github.io/hd_fnaf/1/" data-title="FNAF 1">Play now →</button></div></article>
+      <article class="game-card"><div class="game-art" style="background:radial-gradient(circle,#552c2c,#15172c)">🎭</div><div class="game-info"><span class="tag">HORROR • FAN PROJECT</span><h3>FNAF 2</h3><p>Try the second night-shift challenge.</p><button class="play-btn" data-embed="https://irv77.github.io/hd_fnaf/2/" data-title="FNAF 2">Play now →</button></div></article>
+      <article class="game-card"><div class="game-art" style="background:radial-gradient(circle,#552c2c,#15172c)">🎥</div><div class="game-info"><span class="tag">HORROR • FAN PROJECT</span><h3>FNAF 3</h3><p>Survive the third installment.</p><button class="play-btn" data-embed="https://irv77.github.io/hd_fnaf/3/" data-title="FNAF 3">Play now →</button></div></article>
+      <article class="game-card"><div class="game-art" style="background:radial-gradient(circle,#552c2c,#15172c)">🌙</div><div class="game-info"><span class="tag">HORROR • FAN PROJECT</span><h3>FNAF 4</h3><p>Make it through the night in FNAF 4.</p><button class="play-btn" data-embed="https://irv77.github.io/hd_fnaf/4/" data-title="FNAF 4">Play now →</button></div></article>
+      <article class="game-card"><div class="game-art" style="background:radial-gradient(circle,#552c2c,#15172c)">🌎</div><div class="game-info"><span class="tag">HORROR • FAN PROJECT</span><h3>FNAF World</h3><p>Explore the FNAF World browser game.</p><button class="play-btn" data-embed="https://irv77.github.io/hd_fnaf/w/" data-title="FNAF World">Play now →</button></div></article>
+      <article class="game-card"><div class="game-art" style="background:radial-gradient(circle,#552c2c,#15172c)">🛗</div><div class="game-info"><span class="tag">HORROR • FAN PROJECT</span><h3>Sister Location</h3><p>Play the Sister Location browser version.</p><button class="play-btn" data-embed="https://irv77.github.io/hd_fnaf/sl/" data-title="Sister Location">Play now →</button></div></article>
+      <article class="game-card"><div class="game-art" style="background:radial-gradient(circle,#552c2c,#15172c)">🍕</div><div class="game-info"><span class="tag">HORROR • FAN PROJECT</span><h3>Pizzeria Simulator</h3><p>Run the pizzeria in this FNAF entry.</p><button class="play-btn" data-embed="https://irv77.github.io/hd_fnaf/ps/" data-title="Pizzeria Simulator">Play now →</button></div></article>
+      <article class="game-card"><div class="game-art" style="background:radial-gradient(circle,#552c2c,#15172c)">⚙️</div><div class="game-info"><span class="tag">HORROR • FAN PROJECT</span><h3>Ultimate Custom Night</h3><p>Take on the custom night challenge.</p><button class="play-btn" data-embed="https://irv77.github.io/hd_fnaf/ucn/" data-title="Ultimate Custom Night">Play now →</button></div></article>
+      <article class="game-card"><div class="game-art" style="background:radial-gradient(circle,#28634b,#15172c)">🔺</div><div class="game-info"><span class="tag">PLATFORMER • WEB GAME</span><h3>Geometry Dash</h3><p>Jump, fly, and dodge obstacles in the browser.</p><button class="play-btn" data-embed="https://marshallb78.github.io/geometrydash-full/" data-title="Geometry Dash">Play now →</button></div></article>
+      <article class="game-card"><div class="game-art" style="background:radial-gradient(circle,#633d32,#15172c)">🕛</div><div class="game-info"><span class="tag">ORIGINAL • GAMEHUB</span><h3>Night Shift: After Hours</h3><p>Watch the cameras, manage power, and survive until 6 AM.</p><button class="play-btn" data-game="nightshift">Play now →</button></div></article>
     </div>
     <div id="game-stage" class="game-stage hidden">
       <div class="stage-top"><div><p class="eyebrow">NOW PLAYING</p><h2 id="game-title">Game</h2></div><button id="close-game" class="close-btn">✕ Close</button></div>
@@ -79,7 +88,7 @@
       <div class="question-card">
         <div class="question-top"><span class="tag">MIDDLE SCHOOL</span><span id="question-number">QUESTION 1</span></div>
         <div id="question" class="question">Loading question…</div>
-        <form id="answer-form"><input id="answer" autocomplete="off" inputmode="decimal" placeholder="Type your answer" aria-label="Your answer" required><button class="primary" type="submit">Check answer</button></form>
+        <form id="answer-form"><input id="answer" autocomplete="off" placeholder="Type your answer" aria-label="Your answer" required><button class="primary" type="submit">Check answer</button></form>
         <p id="feedback" class="feedback" aria-live="polite">Enter your answer to check your work.</p>
         <button id="next-question" class="text-btn">Skip to next question →</button>
       </div>
